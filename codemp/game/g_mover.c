@@ -617,6 +617,13 @@ void SetMoverState( gentity_t *ent, moverState_t moverState, int time ) {
 	}
 	BG_EvaluateTrajectory( &ent->s.pos, level.time, ent->r.currentOrigin );
 	trap->LinkEntity( (sharedEntity_t *)ent );
+
+	// PROBE(seam-test)
+	trap->Print( "MOVER ent=%d state=%d t=%d trType=%d trTime=%d trDur=%d base=%.1f,%.1f,%.1f delta=%.2f,%.2f,%.2f\n",
+		ent->s.number, (int)moverState, time,
+		(int)ent->s.pos.trType, ent->s.pos.trTime, ent->s.pos.trDuration,
+		ent->s.pos.trBase[0], ent->s.pos.trBase[1], ent->s.pos.trBase[2],
+		ent->s.pos.trDelta[0], ent->s.pos.trDelta[1], ent->s.pos.trDelta[2] );
 }
 
 /*
@@ -732,6 +739,16 @@ void Reached_BinaryMover( gentity_t *ent )
 }
 
 
+// PROBE(seam-test): logged at every exit of Use_BinaryMover_Go (it early-returns per state)
+static void ProbeMoverGo( gentity_t *ent )
+{
+	trap->Print( "MOVERGO ent=%d state=%d t=%d trType=%d trTime=%d trDur=%d base=%.1f,%.1f,%.1f delta=%.2f,%.2f,%.2f\n",
+		ent->s.number, (int)ent->moverState, level.time,
+		(int)ent->s.pos.trType, ent->s.pos.trTime, ent->s.pos.trDuration,
+		ent->s.pos.trBase[0], ent->s.pos.trBase[1], ent->s.pos.trBase[2],
+		ent->s.pos.trDelta[0], ent->s.pos.trDelta[1], ent->s.pos.trDelta[2] );
+}
+
 /*
 ================
 Use_BinaryMover_Go
@@ -766,6 +783,7 @@ void Use_BinaryMover_Go( gentity_t *ent )
 			trap->AdjustAreaPortalState( (sharedEntity_t *)ent, qtrue );
 		}
 		G_UseTargets( ent, ent->activator );
+		ProbeMoverGo( ent ); // PROBE(seam-test)
 		return;
 	}
 
@@ -782,6 +800,7 @@ void Use_BinaryMover_Go( gentity_t *ent )
 			ent->nextthink = level.time + ent->wait;
 		}
 		G_UseTargets2( ent, ent->activator, ent->target2 );
+		ProbeMoverGo( ent ); // PROBE(seam-test)
 		return;
 	}
 
@@ -818,6 +837,7 @@ void Use_BinaryMover_Go( gentity_t *ent )
 
 		G_PlayDoorSound( ent, BMS_START );
 
+		ProbeMoverGo( ent ); // PROBE(seam-test)
 		return;
 	}
 
@@ -853,8 +873,10 @@ void Use_BinaryMover_Go( gentity_t *ent )
 
 		G_PlayDoorSound( ent, BMS_START );
 
+		ProbeMoverGo( ent ); // PROBE(seam-test)
 		return;
 	}
+	ProbeMoverGo( ent ); // PROBE(seam-test)
 }
 
 void UnLockDoors(gentity_t *const ent)

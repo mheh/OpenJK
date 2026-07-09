@@ -2117,6 +2117,9 @@ void MSG_WriteDeltaPlayerstate( msg_t *msg, struct playerState_s *from, struct p
 		Com_Memset (&dummy, 0, sizeof(dummy));
 	}
 
+	// SEAM(temp): prediction-miss diagnosis
+	Com_Printf("SEAM cmd=%d org=%.2f,%.2f,%.2f vel=%.2f,%.2f,%.2f gnd=%d\n", to->commandTime, to->origin[0], to->origin[1], to->origin[2], to->velocity[0], to->velocity[1], to->velocity[2], to->groundEntityNum);
+
 //=====_OPTIMIZED_VEHICLE_NETWORKING=======================================================================
 #ifdef _OPTIMIZED_VEHICLE_NETWORKING
 	if ( isVehiclePS )
@@ -2532,6 +2535,9 @@ void MSG_ReadDeltaPlayerstate (msg_t *msg, playerState_t *from, playerState_t *t
 		}
 	}
 #endif
+
+	// PROBE(seam-test)
+	Com_Printf("RSEAM cmd=%d org=%.2f,%.2f,%.2f vel=%.2f,%.2f,%.2f gnd=%d\n", to->commandTime, to->origin[0], to->origin[1], to->origin[2], to->velocity[0], to->velocity[1], to->velocity[2], to->groundEntityNum);
 }
 
 /*

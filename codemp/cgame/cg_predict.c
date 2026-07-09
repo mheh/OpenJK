@@ -1100,6 +1100,12 @@ void CG_PredictPlayerState( void ) {
 		cg.predictedVehicleState.commandTime = cg.predictedPlayerState.commandTime;
 	}
 
+	// PROBE(seam-test)
+	trap->Print("RSTART snapCmd=%d org=%.2f,%.2f,%.2f vel=%.2f,%.2f,%.2f\n",
+		cg.predictedPlayerState.commandTime,
+		cg.predictedPlayerState.origin[0], cg.predictedPlayerState.origin[1], cg.predictedPlayerState.origin[2],
+		cg.predictedPlayerState.velocity[0], cg.predictedPlayerState.velocity[1], cg.predictedPlayerState.velocity[2]);
+
 	// run cmds
 	moved = qfalse;
 	for ( cmdNum = current - CMD_BACKUP + 1 ; cmdNum <= current ; cmdNum++ ) {
@@ -1210,6 +1216,10 @@ void CG_PredictPlayerState( void ) {
 				}
 				VectorSubtract( oldPlayerState.origin, adjusted, delta );
 				len = VectorLength( delta );
+				// PROBE(seam-test)
+				if ( len > 0.01 ) {
+					trap->Print("MISSVEC cmd=%d delta=%.3f,%.3f,%.3f len=%.3f\n", oldPlayerState.commandTime, delta[0], delta[1], delta[2], len);
+				}
 				if ( len > 0.1 ) {
 					if ( cg_showMiss.integer ) {
 						trap->Print("Prediction miss: %f\n", len);
@@ -1279,6 +1289,12 @@ void CG_PredictPlayerState( void ) {
 		}
 
 		Pmove (&cg_pmove);
+
+		// PROBE(seam-test)
+		trap->Print("RSTEP st=%d org=%.2f,%.2f,%.2f vel=%.2f,%.2f,%.2f\n",
+			cg.predictedPlayerState.commandTime,
+			cg.predictedPlayerState.origin[0], cg.predictedPlayerState.origin[1], cg.predictedPlayerState.origin[2],
+			cg.predictedPlayerState.velocity[0], cg.predictedPlayerState.velocity[1], cg.predictedPlayerState.velocity[2]);
 
 		if (CG_Piloting(cg.predictedPlayerState.m_iVehicleNum) &&
 			cg.predictedPlayerState.pm_type != PM_INTERMISSION)

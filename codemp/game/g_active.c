@@ -2018,6 +2018,12 @@ void ClientThink_real( gentity_t *ent ) {
 	}
 
 	msec = ucmd->serverTime - client->ps.commandTime;
+	// PROBE(seam-test)
+	if ( !(ent->r.svFlags & SVF_BOT) ) {
+		trap->Print( "THINK cl=%d lt=%d st=%d msec=%d f=%d r=%d u=%d b=%d\n",
+			ent->s.number, level.time, ucmd->serverTime, (msec > 200) ? 200 : msec,
+			ucmd->forwardmove, ucmd->rightmove, ucmd->upmove, ucmd->buttons );
+	}
 	// following others may result in bad times, but we still want
 	// to check for follow toggles
 	if ( msec < 1 && client->sess.spectatorState != SPECTATOR_FOLLOW ) {
@@ -3051,6 +3057,14 @@ void ClientThink_real( gentity_t *ent ) {
 
 	Pmove (&pmove);
 
+	// PROBE(seam-test)
+	if ( !(ent->r.svFlags & SVF_BOT) ) {
+		trap->Print( "POST cl=%d cmd=%d org=%.2f,%.2f,%.2f vel=%.2f,%.2f,%.2f\n",
+			ent->s.number, ent->client->ps.commandTime,
+			ent->client->ps.origin[0], ent->client->ps.origin[1], ent->client->ps.origin[2],
+			ent->client->ps.velocity[0], ent->client->ps.velocity[1], ent->client->ps.velocity[2] );
+	}
+
 	if (ent->client->solidHack)
 	{
 		if (ent->client->solidHack > level.time)
@@ -3783,4 +3797,16 @@ void ClientEndFrame( gentity_t *ent ) {
 	// set the bit for the reachability area the client is currently in
 //	i = trap->AAS_PointReachabilityAreaIndex( ent->client->ps.origin );
 //	ent->client->areabits[i >> 3] |= 1 << (i & 7);
+
+	// PROBE(seam-test)
+	if ( !(ent->r.svFlags & SVF_BOT) ) {
+		trap->Print( "PROBE cef cl=%d t=%d cmd=%d org=%.2f,%.2f,%.2f vel=%.2f,%.2f,%.2f gnd=%d pmf=%#x pmt=%d bspd=%d grav=%d da=%d,%d,%d pmtime=%d\n",
+			ent->s.number, level.time, ent->client->ps.commandTime,
+			ent->client->ps.origin[0], ent->client->ps.origin[1], ent->client->ps.origin[2],
+			ent->client->ps.velocity[0], ent->client->ps.velocity[1], ent->client->ps.velocity[2],
+			ent->client->ps.groundEntityNum, ent->client->ps.pm_flags, ent->client->ps.pm_type,
+			ent->client->ps.basespeed, ent->client->ps.gravity,
+			ent->client->ps.delta_angles[0], ent->client->ps.delta_angles[1], ent->client->ps.delta_angles[2],
+			ent->client->ps.pm_time );
+	}
 }
