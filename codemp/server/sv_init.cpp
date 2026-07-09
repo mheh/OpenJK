@@ -28,6 +28,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include "qcommon/MiniHeap.h"
 #include "qcommon/stringed_ingame.h"
 #include "sv_gameapi.h"
+#include "sv_referee.h"
 
 /*
 ===============
@@ -756,6 +757,8 @@ Ghoul2 Insert End
 		}
 	}
 
+	SVRef_MapSpawned( server ); // REF: referee map-load init (recorder/replayer/frame index)
+
 	SV_BeginAutoRecordDemos();
 }
 
@@ -1026,6 +1029,8 @@ void SV_Init (void) {
 	// Load IP whitelist
 	SVC_LoadWhitelist();
 
+	SVRef_Init(); // REF: referee cvars + console commands
+
 	// Only allocated once, no point in moving it around and fragmenting
 	// create a heap for Ghoul2 to use for game side model vertex transforms used in collision detection
 #ifdef DEDICATED
@@ -1086,6 +1091,8 @@ void SV_Shutdown( char *finalmsg )
 	if ( svs.clients && !com_errorEntered ) {
 		SV_FinalMessage( finalmsg );
 	}
+
+	SVRef_ServerShutdown(); // REF: flush/close recorder, free replay state
 
 	SV_RemoveOperatorCommands();
 	SV_MasterShutdown();

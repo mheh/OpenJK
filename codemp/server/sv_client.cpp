@@ -25,6 +25,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 // sv_client.c -- server code for dealing with clients
 
 #include "server.h"
+#include "sv_referee.h"
 #include "qcommon/stringed_ingame.h"
 
 #ifdef USE_INTERNAL_ZLIB
@@ -374,6 +375,8 @@ void SV_DropClient( client_t *drop, const char *reason ) {
 		return;		// already dropped
 	}
 
+	SVRef_RecordDisconnect( drop ); // REF: input recorder (client lifecycle)
+
 	// Kill any download
 	SV_CloseDownload( drop );
 
@@ -579,6 +582,8 @@ void SV_ClientEnterWorld( client_t *client, usercmd_t *cmd ) {
 
 	// call the game begin function
 	GVM_ClientBegin( client - svs.clients );
+
+	SVRef_RecordEnterWorld( client ); // REF: input recorder (client lifecycle)
 
 	SV_BeginAutoRecordDemos();
 }
@@ -1314,6 +1319,7 @@ Also called by bot code
 ==================
 */
 void SV_ClientThink (client_t *cl, usercmd_t *cmd) {
+	SVRef_OnClientThink( cl, cmd ); // REF: input recorder
 	cl->lastUsercmd = *cmd;
 
 	if ( cl->state != CS_ACTIVE ) {

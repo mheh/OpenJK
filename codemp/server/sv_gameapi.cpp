@@ -30,6 +30,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include "icarus/GameInterface.h"
 #include "qcommon/timing.h"
 #include "NPCNav/navigator.h"
+#include "sv_referee.h"
 
 botlib_export_t	*botlib_export;
 
@@ -1752,7 +1753,7 @@ static void GVM_Cvar_Set( const char *var_name, const char *value ) {
 
 // legacy syscall
 
-intptr_t SV_GameSystemCalls( intptr_t *args ) {
+intptr_t SV_GameSystemCalls_Real( intptr_t *args ) { // REF: renamed; tracing wrapper SV_GameSystemCalls lives in sv_referee.cpp
 	switch( args[0] ) {
 
 		//rww - alright, DO NOT EVER add a game/cgame/ui generic call without adding a trap to match, and
@@ -2796,7 +2797,7 @@ void SV_InitGame( qboolean restart ) {
 	for ( i=0, cl=svs.clients; i<sv_maxclients->integer; i++, cl++ )
 		cl->gentity = NULL;
 
-	GVM_InitGame( sv.time, Com_Milliseconds(), restart );
+	GVM_InitGame( sv.time, SVRef_GameSeed( Com_Milliseconds() ), restart ); // REF: seed substitution (sv_refSeed / replay header)
 }
 
 void SV_BindGame( void ) {
@@ -2806,6 +2807,10 @@ void SV_BindGame( void ) {
 	char				dllName[MAX_OSPATH] = "jampgame" ARCH_STRING DLL_EXT;
 
 	memset( &gi, 0, sizeof( gi ) );
+
+	// REF: referee instrumentation forces the legacy vmMain/syscall ABI so every boundary crossing is observable
+	if ( SVRef_ForceLegacy() && (gvm = VM_CreateLegacy( VM_GAME, SV_GameSystemCalls )) != NULL )
+		return;
 
 	gvm = VM_Create( VM_GAME );
 	if ( gvm && !gvm->isLegacy ) {

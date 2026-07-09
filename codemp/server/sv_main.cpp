@@ -26,6 +26,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 
 #include "ghoul2/ghoul2_shared.h"
 #include "sv_gameapi.h"
+#include "sv_referee.h"
 
 serverStatic_t	svs;				// persistant server info
 server_t		sv;					// local server
@@ -1157,6 +1158,11 @@ void SV_Frame( int msec ) {
 		return;
 	}
 
+	// REF: stepper gate; when sv_stepper is on, only granted frames advance the sim (forced fixed msec)
+	if ( !SVRef_FrameGate( &msec ) ) {
+		return;
+	}
+
 	// allow pause if only the local client is connected
 	if ( SV_CheckPaused() ) {
 		return;
@@ -1227,8 +1233,10 @@ void SV_Frame( int msec ) {
 		svs.time += frameMsec;
 		sv.time += frameMsec;
 
+		SVRef_PreGameFrame(); // REF: reset trace ring, inject replayed inputs
 		// let everything in the world think and move
 		GVM_RunFrame( sv.time );
+		SVRef_PostGameFrame(); // REF: frame index, checksum + step sentinel
 	}
 
 	//rww - RAGDOLL_BEGIN

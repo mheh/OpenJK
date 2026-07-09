@@ -26,6 +26,7 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #include <inttypes.h>
 
 #include "qcommon/qcommon.h"
+#include "server/sv_referee.h"
 
 vm_t *currentVM = NULL;
 
@@ -286,6 +287,8 @@ intptr_t QDECL VM_Call( vm_t *vm, int callnum, intptr_t arg0, intptr_t arg1, int
 		Com_Error( ERR_FATAL, "VM_Call with NULL vm" );
 		return 0;
 	}
+
+	if ( vm->slot == VM_GAME ) SVRef_TraceVmCall( callnum, arg0, arg1, arg2, arg3 ); // REF: engine->game boundary trace
 
 	VMSwap v( vm );
 
